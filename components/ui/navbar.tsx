@@ -3,13 +3,14 @@ import { auth } from "@/auth";
 import { Button } from "@/components/ui/button";
 import { UserNav } from "@/components/ui/user-nav";
 import { BookOpen, Gamepad2, Library, LayoutDashboard, LogIn } from "lucide-react";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 import Image from "next/image";
 
 export async function Navbar() {
     const session = await auth();
 
     return (
-        <nav className="sticky top-0 z-50 w-full border-b border-slate-800 bg-slate-950/80 backdrop-blur-xl">
+        <nav className="sticky top-0 z-50 w-full border-b border-slate-800 bg-slate-950/80 backdrop-blur-xl dark:bg-slate-950/80">
             <div className="container mx-auto flex h-16 items-center justify-between px-4">
                 {/* Logo */}
                 <Link href="/" className="flex items-center gap-3 hover:opacity-80 transition-opacity">
@@ -58,7 +59,8 @@ export async function Navbar() {
                 )}
 
                 {/* User Menu / Login */}
-                <div className="flex items-center gap-4">
+                <div className="flex items-center gap-2">
+                    <ThemeToggle />
                     {session?.user ? (
                         <UserNav />
                     ) : (
