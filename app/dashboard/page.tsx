@@ -3,10 +3,12 @@ import { prisma } from "@/lib/prisma";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Trophy, Target, Zap, Clock, Play } from "lucide-react";
+import { Trophy, Target, Zap, Clock, Play, Flame } from "lucide-react";
 import { UserLevel } from "@/components/dashboard/UserLevel";
 import { ProgressChart } from "@/components/dashboard/ProgressChart";
 import { LibrarySummary } from "@/components/dashboard/LibrarySummary";
+import { LevelProgress } from "@/components/dashboard/LevelProgress";
+import { calculateLevel } from "@/lib/gamification";
 
 async function getDashboardData(userId: string) {
     const sessions = await prisma.practiceSession.findMany({
@@ -17,6 +19,12 @@ async function getDashboardData(userId: string) {
 
     const totalSessions = await prisma.practiceSession.count({
         where: { userId },
+    });
+
+    // Fetch User Gamification Data
+    const user = await prisma.user.findUnique({
+        where: { id: userId },
+        select: { xp: true, level: true, streak: true },
     });
 
     // Fetch Library Stats
@@ -32,6 +40,11 @@ async function getDashboardData(userId: string) {
                 avgAccuracy: 0,
                 totalTime: 0,
                 totalSessions: 0,
+            },
+            gamification: {
+                xp: user?.xp || 0,
+                level: user?.level || 1,
+                streak: user?.streak || 0,
             },
             libraryStats: { wordCount, sentenceCount, articleCount }
         };
@@ -49,6 +62,11 @@ async function getDashboardData(userId: string) {
             totalTime: Math.round(totalTime / 60), // in minutes
             totalSessions,
         },
+        gamification: {
+            xp: user?.xp || 0,
+            level: user?.level || 1,
+            streak: user?.streak || 0,
+        },
         libraryStats: { wordCount, sentenceCount, articleCount }
     };
 }
@@ -59,7 +77,8 @@ export default async function DashboardPage() {
         redirect("/login");
     }
 
-    const { sessions, stats, libraryStats } = await getDashboardData(session.user.id);
+    const { sessions, stats, libraryStats, gamification } = await getDashboardData(session.user.id);
+    const levelInfo = calculateLevel(gamification.xp);
 
     return (
         <div className="min-h-screen bg-slate-950 text-white p-8">
@@ -78,6 +97,33 @@ export default async function DashboardPage() {
                         </Button>
                     </Link>
                 </header>
+
+                {/* Gamification Section */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                    <div className="bg-slate-900/50 p-6 rounded-2xl border border-slate-800">
+                        <h3 className="text-sm font-bold text-slate-400 uppercase tracking-wider mb-4">Your Progress</h3>
+                        <LevelProgress
+                            level={levelInfo.level}
+                            currentXP={gamification.xp}
+                            nextLevelXP={levelInfo.nextLevelXP}
+                            progress={levelInfo.progress}
+                        />
+                    </div>
+                    <div className="bg-slate-900/50 p-6 rounded-2xl border border-slate-800 flex items-center justify-between">
+                        <div>
+                            <h3 className="text-sm font-bold text-slate-400 uppercase tracking-wider mb-2">Daily Streak</h3>
+                            <div className="flex items-center gap-3">
+                                <Flame className="w-8 h-8 text-orange-500" />
+                                <span className="text-4xl font-bold text-white">{gamification.streak}</span>
+                                <span className="text-slate-400">days</span>
+                            </div>
+                        </div>
+                        <div className="text-xs text-slate-500 text-right">
+                            <p>Keep practicing daily</p>
+                            <p>to maintain your streak!</p>
+                        </div>
+                    </div>
+                </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
                     {/* Left Column: Stats & Library */}

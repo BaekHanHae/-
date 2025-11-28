@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Inter, Noto_Sans_JP } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
-import { UserNav } from "@/components/ui/user-nav";
+import { Navbar } from "@/components/ui/navbar";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -16,7 +16,7 @@ const notoSansJP = Noto_Sans_JP({
 });
 
 export const metadata: Metadata = {
-  title: "Japanese Typing Master",
+  title: "TypeKana - Japanese Typing Practice",
   description: "Master Japanese typing with custom practice and progress tracking.",
 };
 
@@ -33,8 +33,9 @@ export default function RootLayout({
           notoSansJP.variable,
           "antialiased min-h-screen flex flex-col"
         )}
+        suppressHydrationWarning
       >
-        <UserNav />
+        <Navbar />
         {children}
       </body>
     </html>

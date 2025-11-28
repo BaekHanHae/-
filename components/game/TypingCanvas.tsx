@@ -74,6 +74,8 @@ export default function TypingCanvas({
 
         try {
             const { savePracticeSession } = await import("@/app/lib/actions");
+            const { updateUserProgress } = await import("@/app/lib/gamification-actions");
+
             const result = await savePracticeSession({
                 userId,
                 wpm,
@@ -85,6 +87,12 @@ export default function TypingCanvas({
             if (result.success) {
                 setSessionSaved(true);
                 console.log("Session saved successfully!");
+
+                // Award XP for this session
+                const xpResult = await updateUserProgress(wpm, accuracy, duration);
+                if (xpResult.success) {
+                    console.log(`Earned ${xpResult.earnedXP} XP! Level: ${xpResult.newLevel}, Streak: ${xpResult.newStreak}`);
+                }
             }
         } catch (error) {
             console.error("Failed to save session:", error);
